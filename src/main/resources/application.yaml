@@ -1,0 +1,59 @@
+server:
+  port: 8080
+
+spring:
+  config:
+    import: optional:file:.env[.properties]
+  r2dbc:
+      url: r2dbc:postgresql://postgres:55432/inquiry_db
+      username: inquiry
+      password: inquiry
+
+  flyway:
+      enabled: true
+      url: jdbc:postgresql://postgres:55432/inquiry_db
+      user: inquiry
+      password: inquiry
+
+  kafka:
+    admin:
+      fail-fast: false
+    properties:
+      security.protocol: PLAINTEXT
+      client.dns.lookup: use_all_dns_ips
+    bootstrap-servers: 127.0.0.1:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      retries: 5
+      properties:
+        max.block.ms: 5000         # Уменьшаем общее время блокировки до 5 секунд
+        request.timeout.ms: 3000   # Тайм-аут для запроса 3 секунды
+        delivery.timeout.ms: 5000  # Максимальное время для доставки сообщения
+        retry.backoff.ms: 1000     # Задержка между попытками подключения
+        linger.ms: 0               # Отправка сразу (не дожидаясь пакета)
+    consumer:
+      group-id: inquiry-service.transaction-processing
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.value.default.type: com.iprody.crm.inquiry_service.dto.PaymentStatusInfoDto
+    payment-topic: payment-inquiry-topic
+
+management:
+  tracing:
+    enabled: true
+    sampling:
+      probability: 1.0
+    propagation:
+      type: B3
+
+payment:
+  send-url: http://127.0.0.1:8083/payments
+
+keycloak:
+  get-token-url: http://keycloak:8080/realms/iprody/protocol/openid-connect/token
+
+product:
+  get-product-url: https://127.0.0.1:8443/product/get/{guid}

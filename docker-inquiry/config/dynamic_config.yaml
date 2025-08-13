@@ -1,0 +1,4 @@
+kafka:
+  clusters:
+    - name: inquiry-kafka
+      bootstrapServers: kafka:9092

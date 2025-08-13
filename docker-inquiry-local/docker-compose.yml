@@ -1,0 +1,87 @@
+version: '3.8'
+
+services:
+  # --- PostgresSQL ---
+  postgres:
+    image: postgres
+    container_name: inquiry_db_local
+    restart: always
+    environment:
+      POSTGRES_DB: inquiry_db
+      POSTGRES_USER: inquiry
+      POSTGRES_PASSWORD: inquiry
+    ports:
+      - "55432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+  # --- Zookeeper ---
+  zookeeper:
+    image: confluentinc/cp-zookeeper:latest
+    container_name: inquiry-zookeeper-local
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    restart: unless-stopped
+  # --- Kafka ---
+  kafka:
+    image: confluentinc/cp-kafka:latest
+    container_name: inquiry-kafka-local
+    ports:
+      - "9092:9092"
+    depends_on:
+      - zookeeper
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+    restart: unless-stopped
+    volumes:
+      - kafka-data:/bitnami/kafka
+  # --- Kafka REST Proxy ---
+  kafka-rest:
+    image: confluentinc/cp-kafka-rest:latest
+    container_name: inquiry-kafka-rest-local
+    depends_on:
+      - kafka
+    ports:
+      - "8082:8082"
+    environment:
+      KAFKA_REST_BOOTSTRAP_SERVERS: PLAINTEXT://kafka:9092
+      KAFKA_REST_HOST_NAME: kafka-rest
+      KAFKA_REST_LISTENERS: http://0.0.0.0:8082
+  # --- Kafka Ui ---
+  kafka-ui:
+    container_name: inquiry-kafka-ui-local
+    image: provectuslabs/kafka-ui:latest
+    ports:
+      - "8089:8080"
+    environment:
+      DYNAMIC_CONFIG_ENABLED: true
+      AUTH_TYPE: "LOGIN_FORM"
+      SPRING_SECURITY_USER_NAME: kafka
+      SPRING_SECURITY_USER_PASSWORD: kafka
+    volumes:
+      - ./config/dynamic_config.yaml:/etc/kafkaui/dynamic_config.yaml
+  # --- Keycloak ---
+  keycloak:
+    image: quay.io/keycloak/keycloak:latest
+    container_name: inquiry-keycloak_local
+    command: start-dev --import-realm
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      TZ: Europe/Moscow
+    ports:
+      - "8083:8080"
+    volumes:
+      - ./config/keycloak/iprody.json:/opt/keycloak/data/import/iprody-realm.json
+      - keycloak_data:/opt/keycloak/data
+      - /etc/localtime:/etc/localtime:ro
+volumes:
+  pgdata:
+  kafka-data:
+  kafka-ui-data:
+  keycloak_data:
+
+

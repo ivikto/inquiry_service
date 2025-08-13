@@ -1,0 +1,96 @@
+{
+  "id": "iprody",
+  "realm": "iprody",
+  "enabled": true,
+  "roles": {
+    "realm": [
+      { "name": "ADMIN", "description": "Iprody Admin" },
+      { "name": "MANAGER", "description": "Iprody Manager" },
+      { "name": "TEACHER", "description": "Iprody Teacher" },
+      { "name": "INTERN", "description": "Iprody Intern" }
+    ]
+  },
+  "users": [
+    {
+      "username": "inquiry_admin",
+      "enabled": true,
+      "email": "admin@iprody.com",
+      "emailVerified": true,
+      "firstName": "Inquiry",
+      "lastName": "Admin",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "!QAZxdr5",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["ADMIN", "MANAGER", "TEACHER", "INTERN"],
+      "requiredActions": []
+    },
+    {
+      "username": "inquiry_intern",
+      "enabled": true,
+      "email": "intern@iprody.com",
+      "emailVerified": true,
+      "firstName": "Inquiry",
+      "lastName": "Intern",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "!QAZxdr5",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["INTERN"],
+      "requiredActions": []
+    },
+    {
+      "username": "inquiry_manager",
+      "enabled": true,
+      "email": "manager@iprody.com",
+      "emailVerified": true,
+      "firstName": "Inquiry",
+      "lastName": "Manager",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "!QAZxdr5",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["MANAGER"],
+      "requiredActions": []
+    },
+    {
+      "username": "inquiry_teacher",
+      "enabled": true,
+      "email": "teacher@iprody.com",
+      "emailVerified": true,
+      "firstName": "Inquiry",
+      "lastName": "Teacher",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "!QAZxdr5",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["TEACHER"],
+      "requiredActions": []
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "product-service",
+      "enabled": true,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "topsecret123",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "publicClient": false,
+      "redirectUris": ["*"],
+      "protocol": "openid-connect"
+    }
+  ]
+}
